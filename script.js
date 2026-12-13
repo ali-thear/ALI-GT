@@ -1,106 +1,123 @@
-// 1. جلب عنصر النص المتحرك في الصفحة الرئيسية وعرض الجمل بالتتابع
-const typeTarget = document.getElementById("typeText");
+// 1. نص متحرك ينكتب حرف حرف في الصفحة الرئيسية
+let typeText = document.getElementById("typeText");
 
-if (typeTarget) {
-  const messages = [
+if (typeText) {
+  let sentences = [
     "أهلاً بكم في الموقع الرسمي لنادي الحلة الرياضي في بابل...",
-    "تأسس النادي عام 1964 لخدمة الرياضيين والناشئين في محافظة بابل...",
-    "تواصل معنا عبر واتساب أو زر موقع الملعب للوصول المباشر..."
+    "تأسس النادي عام 1964 ليصنع أجيالاً من الأبطال في كرة القدم والسلة...",
+    "باب التسجيل مفتوح لفئات الناشئين والشباب - تواصل معنا الآن!"
   ];
 
-  let msgIndex = 0;
-  let charIndex = 0;
-  let isDeleting = false;
+  let sIndex = 0;
+  let cIndex = 0;
+  let deleting = false;
 
-  function runTypewriter() {
-    const currentMsg = messages[msgIndex];
+  function typeLoop() {
+    let current = sentences[sIndex];
 
-    if (!isDeleting) {
-      typeTarget.textContent = currentMsg.slice(0, charIndex + 1);
-      charIndex++;
-
-      if (charIndex === currentMsg.length) {
-        isDeleting = true;
-        setTimeout(runTypewriter, 1500);
+    if (!deleting) {
+      typeText.textContent = current.slice(0, cIndex + 1);
+      cIndex++;
+      if (cIndex === current.length) {
+        deleting = true;
+        setTimeout(typeLoop, 1500);
         return;
       }
     } else {
-      typeTarget.textContent = currentMsg.slice(0, charIndex - 1);
-      charIndex--;
-
-      if (charIndex === 0) {
-        isDeleting = false;
-        msgIndex = (msgIndex + 1) % messages.length;
+      typeText.textContent = current.slice(0, cIndex - 1);
+      cIndex--;
+      if (cIndex === 0) {
+        deleting = false;
+        sIndex = (sIndex + 1) % sentences.length;
       }
     }
 
-    setTimeout(runTypewriter, isDeleting ? 30 : 55);
+    setTimeout(typeLoop, deleting ? 30 : 55);
   }
 
-  runTypewriter();
+  typeLoop();
 }
 
-// 2. حساب السعرات الحرارية التقريبية بناءً على الوزن ومدة التمرين بالدقائق
-const calcButton = document.getElementById("calcBtn");
-const calcResult = document.getElementById("calOut");
+// 2. حاسبة السعرات في صفحة about
+let calcBtn = document.getElementById("calcBtn");
+let calOut = document.getElementById("calOut");
 
-if (calcButton && calcResult) {
-  calcButton.addEventListener("click", function () {
-    const weightKg = Number(document.getElementById("weight").value);
-    const minutes = Number(document.getElementById("mins").value);
+if (calcBtn && calOut) {
+  calcBtn.onclick = function () {
+    let w = Number(document.getElementById("weight").value);
+    let m = Number(document.getElementById("mins").value);
 
-    if (weightKg <= 0 || minutes <= 0) {
-      calcResult.textContent = "يرجى إدخال وزن ومدة تمرين صحيحة أكبر من صفر.";
+    if (w <= 0 || m <= 0) {
+      calOut.textContent = "دخل وزن ومدة صحيحة أكبر من صفر.";
       return;
     }
 
-    const calories = Math.round(7 * weightKg * (minutes / 60));
-    calcResult.textContent = "السعرات الحرارية المحروقة تقريباً: " + calories + " سعرة.";
+    let cal = Math.round(7 * w * (m / 60));
+    calOut.textContent = "السعرات المحروقة تقريباً: " + cal + " سعرة.";
+  };
+}
+
+// 3. تغيير حقل التواصل بين البريد والهاتف في صفحة contact
+let contactType = document.getElementById("contactType");
+let contactLabel = document.getElementById("contactLabel");
+let contactValue = document.getElementById("contactValue");
+
+function syncContactField() {
+  if (!contactType  !contactLabel  !contactValue) return;
+
+  if (contactType.value === "phone") {
+    contactLabel.textContent = "رقم الهاتف";
+    contactValue.type = "tel";
+    contactValue.placeholder = "مثال: 07801234567";
+  } else {
+    contactLabel.textContent = "البريد الإلكتروني";
+    contactValue.type = "email";
+    contactValue.placeholder = "example@mail.com";
+  }
+}
+
+if (contactType && contactLabel && contactValue) {
+  syncContactField();
+  contactType.addEventListener("change", function () {
+    contactValue.value = "";
+    syncContactField();
   });
 }
 
-// 3. التحقق من حقول نموذج التواصل وتحويل الرسالة تلقائياً إلى واتساب النادي
-const contactForm = document.getElementById("contactForm");
-const formStatus = document.getElementById("formStatus");
+// 4. التحقق من نموذج التواصل في صفحة contact
+let msgForm = document.getElementById("msgForm");
+let formOut = document.getElementById("formOut");
 
-if (contactForm && formStatus) {
-  contactForm.addEventListener("submit", function (event) {
-    event.preventDefault();
+if (msgForm && formOut) {
+  msgForm.addEventListener("submit", function (e) {
+    e.preventDefault();
 
-    const nameVal = document.getElementById("senderName").value.trim();
-    const emailVal = document.getElementById("senderEmail").value.trim();
-    const phoneVal = document.getElementById("senderPhone").value.trim();
-    const subjectVal = document.getElementById("msgSubject").value.trim();
-    const bodyVal = document.getElementById("msgBody").value.trim();
+    let name = document.getElementById("name").value.trim();
+    let method = contactType ? contactType.value : "email";
+    let info = contactValue ? contactValue.value.trim() : "";
+    let subject = document.getElementById("subject").value.trim();
+    let message = document.getElementById("message").value.trim();
 
-    if (!nameVal || !emailVal|| !phoneVal || !subjectVal  ||!bodyVal) {
-      formStatus.textContent = "يرجى ملء جميع الحقول (الاسم، البريد، الهاتف، الموضوع، الرسالة).";
+    if (name === ""  info === ""  subject === "" || message === "") {
+      formOut.textContent = "يرجى ملء جميع الحقول.";
       return;
     }
 
-    if (!emailVal.includes("@") || !emailVal.includes(".")) {
-      formStatus.textContent = "يرجى إدخال بريد إلكتروني صحيح.";
+    if (method === "email" && !info.includes("@")) {
+      formOut.textContent = "اكتب بريد إلكتروني صحيح.";
       return;
     }
 
-    const phoneDigits = phoneVal.replace(/\D/g, "");
-    if (phoneDigits.length < 10) {
-      formStatus.textContent = "يرجى إدخال رقم هاتف صحيح لا يقل عن 10 أرقام.";
+    let digitsOnly = info.replace(/\D/g, "");
+    if (method === "phone" && digitsOnly.length < 10) {
+      formOut.textContent = "اكتب رقم هاتف صحيح لا يقل عن 10 أرقام.";
       return;
     }
 
-    const clubWhatsApp = "9647885877600";
-    const fullMessage =
-      "مرحباً نادي الحلة الرياضي\n" +
-      "الاسم: " + nameVal + "\n" +
-      "البريد الإلكتروني: " + emailVal + "\n" +
-      "رقم الهاتف: " + phoneVal + "\n" +
-      "الموضوع: " + subjectVal + "\n" +
-      "الرسالة: " + bodyVal;
-
-   const waLink = "https://wa.me/" + clubWhatsApp + "?text=" + encodeURIComponent(fullMessage);
-
-    formStatus.textContent = "تم تجهيز الرسالة وجارٍ فتح واتساب...";
-    window.open(waLink, "_blank", "noopener,noreferrer");
+    let methodText = method === "phone" ? "رقم الهاتف" : "البريد الإلكتروني";
+    formOut.textContent =
+      "تم استلام رسالتك يا " + name + "، سنتواصل معك عبر " + methodText + ".";
+    msgForm.reset();
+    syncContactField();
   });
 }
